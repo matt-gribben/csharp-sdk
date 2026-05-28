@@ -124,4 +124,19 @@ public sealed class ClientOAuthOptions
     /// If none is provided, tokens will be cached with the transport.
     /// </summary>
     public ITokenCache? TokenCache { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether to skip strict RFC 9728 resource URI matching validation.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// By default, the OAuth client validates that protected resource metadata <c>resource</c> exactly matches
+    /// the endpoint URI used for the request, as required by RFC 9728.
+    /// </para>
+    /// <para>
+    /// Set this to <see langword="true"/> only for interoperability with non-compliant servers that return a
+    /// mismatched resource URI in metadata.
+    /// </para>
+    /// </remarks>
+    public bool IgnoreProtectedResourceMetadataResourceMismatch { get; set; }
 }

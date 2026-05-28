@@ -33,6 +33,7 @@ internal sealed partial class ClientOAuthProvider : McpHttpClient
     private readonly Func<IReadOnlyList<Uri>, Uri?> _authServerSelector;
     private readonly AuthorizationRedirectDelegate _authorizationRedirectDelegate;
     private readonly Uri? _clientMetadataDocumentUri;
+    private readonly bool _ignoreProtectedResourceMetadataResourceMismatch;
 
     // _dcrClientName, _dcrClientUri, _dcrInitialAccessToken and _dcrResponseDelegate are used for dynamic client registration (RFC 7591)
     private readonly string? _dcrClientName;
@@ -80,6 +81,7 @@ internal sealed partial class ClientOAuthProvider : McpHttpClient
         _scopeSelector = options.ScopeSelector;
         _additionalAuthorizationParameters = options.AdditionalAuthorizationParameters;
         _clientMetadataDocumentUri = options.ClientMetadataDocumentUri;
+        _ignoreProtectedResourceMetadataResourceMismatch = options.IgnoreProtectedResourceMetadataResourceMismatch;
 
         // Set up authorization server selection strategy
         _authServerSelector = options.AuthServerSelector ?? DefaultAuthServerSelector;
@@ -919,7 +921,7 @@ internal sealed partial class ClientOAuthProvider : McpHttpClient
         // Per RFC: The resource value must be identical to the URL that the client used to make the request to the resource server
         LogValidatingResourceMetadata(resourceUri);
 
-        if (!isLegacyFallback && !VerifyResourceMatch(metadata, resourceUri))
+        if (!_ignoreProtectedResourceMetadataResourceMismatch && !isLegacyFallback && !VerifyResourceMatch(metadata, resourceUri))
         {
             throw new McpException($"Resource URI in metadata ({metadata.Resource}) does not match the expected URI ({resourceUri})");
         }
